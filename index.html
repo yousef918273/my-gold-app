@@ -359,8 +359,69 @@ header .menu-btn:hover{background:var(--surface-light)}
 }
 </style>
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
+
+<!-- Deep Link Handler for Mobile App -->
+<script>
+// Handle deep links when app is opened from external URL
+function handleDeepLink() {
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get('code');
+  const type = url.searchParams.get('type');
+
+  if (code && type === 'recovery') {
+    // Password reset deep link
+    localStorage.setItem('soralnaharda-recovery-token', code);
+    window.location.href = 'reset-password.html';
+    return;
+  }
+
+  if (code) {
+    // OAuth callback - exchange code for session
+    if (window.supabase) {
+      window.supabase.auth.exchangeCodeForSession(code).then(({data, error}) => {
+        if (!error && data.session) {
+          window.location.href = 'index.html';
+        }
+      });
+    }
+  }
+}
+
+// Check for deep link on load
+handleDeepLink();
+
+// Capacitor App URL Open listener
+if (window.Capacitor) {
+  document.addEventListener('deviceready', function() {
+    if (window.plugins && window.plugins.appMinimize) {
+      // App is ready
+    }
+
+    // Listen for app URL open events (deep links)
+    if (window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.addListener('appUrlOpen', (event) => {
+        const url = new URL(event.url);
+        const code = url.searchParams.get('code');
+
+        if (code) {
+          // Handle OAuth callback
+          if (window.supabase) {
+            window.supabase.auth.exchangeCodeForSession(code).then(({data, error}) => {
+              if (!error && data.session) {
+                // Refresh page to update auth state
+                window.location.reload();
+              }
+            });
+          }
+        }
+      });
+    }
+  });
+}
+</script>
 
 <!-- Account Settings Modal -->
 <div class="modal-overlay" id="accountModal">
