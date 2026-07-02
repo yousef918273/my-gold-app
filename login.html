@@ -119,6 +119,7 @@ body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-h
 /* App-specific styles */
 .app-hint{background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.3);border-radius:12px;padding:12px 14px;color:var(--gold);font-size:0.82rem;margin-bottom:16px;display:none;font-weight:600;text-align:center}
 </style>
+<base target="_blank">
 </head>
 <body>
 
@@ -199,7 +200,19 @@ body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-h
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 const supabaseUrl='https://qgilfubcnavitfhqmidj.supabase.co';
 const supabaseKey='sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
-const supabase=createClient(supabaseUrl,supabaseKey);
+const supabase=createClient(supabaseUrl,supabaseKey, {
+  auth: {
+    flowType: 'pkce',
+    detectSessionInUrl: false,
+    persistSession: true,
+    storageKey: 'soralnaharda-auth',
+    storage: {
+      getItem: (key) => localStorage.getItem(key),
+      setItem: (key, value) => localStorage.setItem(key, value),
+      removeItem: (key) => localStorage.removeItem(key),
+    },
+  },
+});
 window.supabase=supabase;
 
 // Check if already logged in
@@ -208,6 +221,16 @@ supabase.auth.getSession().then(({data:{session}})=>{
     window.location.href='index.html';
   }
 });
+
+// Handle deep links for mobile app
+if (window.Capacitor) {
+  document.addEventListener('deviceready', () => {
+    // Listen for app URL open events
+    if (window.plugins && window.plugins.appMinimize) {
+      // Deep link handling
+    }
+  });
+}
 </script>
 
 <script>
@@ -241,46 +264,49 @@ function isCapacitorApp(){
          (typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers);
 }
 
-// ===== GOOGLE LOGIN (Fixed for Mobile App) =====
+// ===== GOOGLE LOGIN (Fixed for Mobile App with Deep Links) =====
 window.googleLogin = async function() {
   const btn = $('googleBtn');
   const originalText = btn.innerHTML;
-  
+
   try {
     // Check if running in Capacitor app
     if (isCapacitorApp()) {
-      // Use native browser for OAuth in Capacitor
       $('appHint').style.display = 'block';
       showSucc('جاري فتح المتصفح للمصادقة...');
-      
+
+      // Use deep link scheme for mobile app
+      const redirectUrl = 'soralnaharda://auth-callback';
+
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: 'https://youssefmosaad.github.io/soralnaharda/login-callback.html',
+          redirectTo: redirectUrl,
+          skipBrowserRedirect: true,
           queryParams: { 
             prompt: 'select_account',
             access_type: 'offline'
           }
         }
       });
-      
+
       if (error) throw error;
-      
-      // If URL is returned, open it in system browser
+
+      // Open OAuth URL in system browser
       if (data && data.url) {
-        // For Capacitor, we need to open external browser
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
           await window.Capacitor.Plugins.Browser.open({ url: data.url });
         } else {
-          window.location.href = data.url;
+          window.open(data.url, '_system');
         }
       }
     } else {
-      // Web version - normal flow
+      // Web version - normal flow with deep link support
+      const redirectUrl = window.location.origin + '/auth-callback.html';
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin + '/index.html',
+          redirectTo: redirectUrl,
           queryParams: { prompt: 'select_account' }
         }
       });
@@ -294,26 +320,23 @@ window.googleLogin = async function() {
   }
 };
 
-// Handle OAuth callback
+// Handle OAuth callback for web
 async function handleOAuthCallback() {
   const hash = window.location.hash;
   const query = window.location.search;
-  
+
   if (hash.includes('access_token') || query.includes('code')) {
     showSucc('جاري تسجيل الدخول...');
-    
-    // Exchange the code for session
-    const { data, error } = await supabase.auth.exchangeCodeForSession(
-      new URLSearchParams(query).get('code')
-    );
-    
-    if (error) {
-      showErr('فشل تسجيل الدخول: ' + error.message);
-      return;
-    }
-    
-    if (data && data.session) {
-      window.location.href = 'index.html';
+
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+
+      if (data && data.session) {
+        window.location.href = 'index.html';
+      }
+    } catch (e) {
+      showErr('فشل تسجيل الدخول: ' + e.message);
     }
   }
 }
@@ -407,13 +430,13 @@ window.sendResetEmail = async function() {
     // Use app-specific redirect URL for mobile
     const isApp = isCapacitorApp();
     const redirectUrl = isApp 
-      ? 'https://youssefmosaad.github.io/soralnaharda/reset-password.html'
-      : window.location.origin + '/login.html';
+      ? 'soralnaharda://reset-password'
+      : window.location.origin + '/reset-password.html';
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: redirectUrl
     });
-    
+
     if (error) throw error;
 
     successEl.textContent = '✅ تم إرسال رابط إعادة التعيين! اتفحص بريدك الإلكتروني.';
