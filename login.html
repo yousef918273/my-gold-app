@@ -303,7 +303,7 @@ window.googleLogin = async function() {
       }
     } else {
       // Web version - normal flow with deep link support
-      const redirectUrl = 'https://seary-elnaharda-o369ksg4k-youssef-mosaad-2004-gold.vercel.app/login-callback.html';
+      const redirectUrl = 'https://seary-elnaharda.vercel.app/login-callback.html';
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -432,7 +432,7 @@ window.sendResetEmail = async function() {
     const isApp = isCapacitorApp();
     const redirectUrl = isApp 
       ? 'soralnaharda://reset-password'
-      : 'https://seary-elnaharda-o369ksg4k-youssef-mosaad-2004-gold.vercel.app/reset-password.html';
+      : 'https://seary-elnaharda.vercel.app/reset-password.html';
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: redirectUrl
