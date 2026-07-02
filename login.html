@@ -303,7 +303,7 @@ window.googleLogin = async function() {
       }
     } else {
       // Web version - normal flow with deep link support
-      const redirectUrl = window.location.origin + '/auth-callback.html';
+      const redirectUrl = window.location.origin + '/login-callback.html';
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
