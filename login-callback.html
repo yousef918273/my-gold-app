@@ -16,6 +16,7 @@ p{color:#888;font-size:0.9rem}
 .error{color:#f44336;margin-top:16px;font-size:0.85rem;display:none}
 .retry-btn{background:#ffc107;color:#1a1a1a;border:none;padding:10px 24px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;margin-top:16px;display:none}
 </style>
+<base target="_blank">
 </head>
 <body>
 <div class="spinner"></div>
@@ -28,45 +29,61 @@ p{color:#888;font-size:0.9rem}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
 const supabaseUrl='https://qgilfubcnavitfhqmidj.supabase.co';
 const supabaseKey='sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
-const supabase=createClient(supabaseUrl,supabaseKey);
+const supabase=createClient(supabaseUrl,supabaseKey, {
+  auth: {
+    flowType: 'pkce',
+    detectSessionInUrl: true,
+    persistSession: true,
+    storageKey: 'soralnaharda-auth',
+    storage: {
+      getItem: (key) => localStorage.getItem(key),
+      setItem: (key, value) => localStorage.setItem(key, value),
+      removeItem: (key) => localStorage.removeItem(key),
+    },
+  },
+});
+
+function isCapacitorApp(){
+  return window.Capacitor!==undefined || (window.Android!==undefined) || 
+         navigator.userAgent.includes('Capacitor') || 
+         (typeof window !== 'undefined' && window.webkit && window.webkit.messageHandlers);
+}
 
 async function handleCallback() {
   try {
-    // Get tokens from URL hash or query
-    const hash = window.location.hash;
-    const query = window.location.search;
-    
-    // Try to set session from URL
-    const { data, error } = await supabase.auth.getSession();
-    
-    if (error) {
-      // Try to exchange code if present
-      const code = new URLSearchParams(query).get('code');
-      if (code) {
-        const { data: exchangeData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-        if (exchangeError) throw exchangeError;
-        
-        if (exchangeData.session) {
-          window.location.href = 'index.html';
-          return;
-        }
-      }
-      throw error;
-    }
-    
-    if (data.session) {
-      window.location.href = 'index.html';
-    } else {
-      // Wait a bit and retry
-      setTimeout(async () => {
-        const { data: retryData } = await supabase.auth.getSession();
-        if (retryData.session) {
-          window.location.href = 'index.html';
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('code');
+
+    if (code) {
+      // Exchange code for session
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+      if (error) throw error;
+
+      if (data.session) {
+        // If mobile app, redirect using deep link
+        if (isCapacitorApp()) {
+          window.location.href = 'soralnaharda://auth-callback?success=true';
         } else {
-          showError('مش قادرين نسجل دخولك. جرب تاني.');
+          window.location.href = 'index.html';
         }
-      }, 2000);
+        return;
+      }
     }
+
+    // Check existing session
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) {
+      if (isCapacitorApp()) {
+        window.location.href = 'soralnaharda://auth-callback?success=true';
+      } else {
+        window.location.href = 'index.html';
+      }
+      return;
+    }
+
+    // If no code or session, show error
+    showError('مش قادرين نسجل دخولك. جرب تاني.');
   } catch (err) {
     showError('حدث خطأ: ' + (err.message || 'جرب تسجيل الدخول تاني'));
   }
