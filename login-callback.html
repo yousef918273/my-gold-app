@@ -24,7 +24,7 @@ p{color:#888;font-size:0.9rem}
 <h1>جاري تسجيل الدخول...</h1>
 <p>استنى شوية بنعمل التحقق</p>
 <div class="error" id="errMsg"></div>
-<button class="retry-btn" id="retryBtn" onclick="window.location.href = window.location.origin + '/login.html'">الرجوع لتسجيل الدخول</button>
+<button class="retry-btn" id="retryBtn" onclick="window.location.href='https://seary-elnaharda-o369ksg4k-youssef-mosaad-2004-gold.vercel.app/login.html'">الرجوع لتسجيل الدخول</button>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
@@ -66,7 +66,7 @@ async function handleCallback() {
         if (isCapacitorApp()) {
           window.location.href = 'soralnaharda://auth-callback?success=true';
         } else {
-          window.location.href = window.location.origin + '/index.html';
+          window.location.href = 'https://seary-elnaharda-o369ksg4k-youssef-mosaad-2004-gold.vercel.app/index.html';
         }
         return;
       }
@@ -78,7 +78,7 @@ async function handleCallback() {
       if (isCapacitorApp()) {
         window.location.href = 'soralnaharda://auth-callback?success=true';
       } else {
-        window.location.href = window.location.origin + '/index.html';
+        window.location.href = 'https://seary-elnaharda-o369ksg4k-youssef-mosaad-2004-gold.vercel.app/index.html';
       }
       return;
     }
