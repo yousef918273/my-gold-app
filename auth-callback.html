@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirecting... | سعر النهاردة</title>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+const supabaseUrl='https://qgilfubcnavitfhqmidj.supabase.co';
+const supabaseKey='sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
+const supabase=createClient(supabaseUrl,supabaseKey);
+
+// Handle deep link from mobile app
+async function handleDeepLink() {
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get('code');
+
+  if (code) {
+    try {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+
+      // Redirect back to app using custom scheme
+      if (window.Capacitor) {
+        window.location.href = 'soralnaharda://auth-callback?success=true';
+      } else {
+        window.location.href = 'index.html';
+      }
+    } catch (err) {
+      console.error('Auth error:', err);
+      document.body.innerHTML = '<div style="text-align:center;padding:40px;color:#fff;font-family:Cairo"><h2>❌ فشل المصادقة</h2><p>جرب تاني</p><a href="login.html" style="color:#ffc107">الرجوع لتسجيل الدخول</a></div>';
+    }
+  }
+}
+
+handleDeepLink();
+</script>
+<style>
+body { background: #0a0a0a; color: #fff; font-family: 'Cairo', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+.spinner { width: 50px; height: 50px; border: 3px solid rgba(255,193,7,0.3); border-top-color: #ffc107; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<base target="_blank">
+</head>
+<body>
+<div style="text-align:center">
+  <div class="spinner"></div>
+  <p style="margin-top:20px;color:#888">جاري التحويل...</p>
+</div>
+</body>
+</html>
