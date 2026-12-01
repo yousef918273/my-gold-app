@@ -198,23 +198,9 @@ body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-h
 
 <!-- Supabase -->
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-const supabaseUrl='https://qgilfubcnavitfhqmidj.supabase.co';
-const supabaseKey='sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
-const supabase=createClient(supabaseUrl,supabaseKey, {
-  auth: {
-    flowType: 'pkce',
-    detectSessionInUrl: false,
-    persistSession: true,
-    storageKey: 'soralnaharda-auth',
-    storage: {
-      getItem: (key) => localStorage.getItem(key),
-      setItem: (key, value) => localStorage.setItem(key, value),
-      removeItem: (key) => localStorage.removeItem(key),
-    },
-  },
-});
-window.supabase=supabase;
+import { supabase, WEB_URL, APP_SCHEME_CALLBACK, makeRecoveryClient, isNativeApp } from './auth-client.js';
+window.__recoveryClient = makeRecoveryClient(false);
+window.__WEB_URL = WEB_URL; window.__APP_CB = APP_SCHEME_CALLBACK;
 
 // Check if already logged in
 supabase.auth.getSession().then(({data:{session}})=>{
@@ -277,7 +263,7 @@ window.googleLogin = async function() {
       showSucc('جاري فتح المتصفح للمصادقة...');
 
       // Use deep link scheme for mobile app
-      const redirectUrl = 'soralnaharda://auth-callback';
+      const redirectUrl = window.__APP_CB;
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -303,7 +289,7 @@ window.googleLogin = async function() {
       }
     } else {
       // Web version - normal flow with deep link support
-      const redirectUrl = 'https://seary-elnaharda.vercel.app/login-callback.html';
+      const redirectUrl = window.__WEB_URL + '/login-callback.html';
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -378,10 +364,17 @@ window.handleAction = async function() {
       showSucc('تم تسجيل الدخول! جاري التحويل...');
       setTimeout(() => { window.location.href = 'index.html'; }, 800);
     } else {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({ email, password,
+        options: { data: { name: name }, emailRedirectTo: window.__WEB_URL + '/login.html' } });
       if (error) throw error;
       if (data.user && data.user.identities && data.user.identities.length === 0) {
         showErr('الحساب موجود بالفعل. جرب تسجيل الدخول.');
+        setLoad($('actionBtn'), false, 'إنشاء حساب');
+        return;
+      }
+      if (!data.session) {
+        // تأكيد الإيميل مفعّل في Supabase: لازم يفتح الرابط الأول
+        showSucc('تم إنشاء الحساب! فعّل بريدك من الرابط اللي وصلك، وبعدين سجّل دخول.');
         setLoad($('actionBtn'), false, 'إنشاء حساب');
         return;
       }
