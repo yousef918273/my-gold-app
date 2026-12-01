@@ -38,6 +38,12 @@ async function handleCallback() {
   try {
     const url = new URL(window.location.href);
     const code = url.searchParams.get('code');
+    // رجوع بالتوكن في الهاش (تدفق مباشر)
+    const hp = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    if (hp.get('access_token') && hp.get('refresh_token')) {
+      const { error: se } = await supabase.auth.setSession({ access_token: hp.get('access_token'), refresh_token: hp.get('refresh_token') });
+      if (!se) { window.location.href = 'index.html'; return; }
+    }
 
     if (code) {
       // Exchange code for session
