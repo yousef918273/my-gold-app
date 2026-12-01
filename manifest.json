@@ -10,7 +10,11 @@
   "scope": "/",
   "lang": "ar",
   "dir": "rtl",
-  "categories": ["finance", "utilities", "news"],
+  "categories": [
+    "finance",
+    "utilities",
+    "news"
+  ],
   "icons": [
     {
       "src": "icons/icon-72x72.png",
@@ -61,50 +65,42 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "screenshots/screenshot-narrow-1.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "أسعار الذهب"
-    },
-    {
-      "src": "screenshots/screenshot-narrow-2.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "العملات والفضة"
-    },
-    {
-      "src": "screenshots/screenshot-wide-1.png",
-      "sizes": "1920x1080",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "الإصدار المكتبي"
-    }
-  ],
   "shortcuts": [
     {
       "name": "أسعار الذهب",
       "short_name": "ذهب",
       "description": "شاهد أسعار الذهب الحالية",
       "url": "/index.html",
-      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "العملات",
       "short_name": "عملات",
       "description": "أسعار العملات الأجنبية",
       "url": "/index.html",
-      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
     },
     {
       "name": "محفظتي",
       "short_name": "محفظة",
       "description": "تتبع استثماراتك",
       "url": "/index.html",
-      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+      "icons": [
+        {
+          "src": "icons/icon-96x96.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ],
   "related_applications": [],
