@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>سعر النهارده | أسعار الذهب والفضة والعملات</title>
 <meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192x192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
@@ -1610,11 +1612,7 @@ setInterval(loadAll,5*60*1000);
 
 <!-- Supabase Auth -->
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
-const supabaseUrl='https://qgilfubcnavitfhqmidj.supabase.co';
-const supabaseKey='sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
-const supabase=createClient(supabaseUrl,supabaseKey);
-window.supabase=supabase;
+import { supabase } from './auth-client.js';
 
 // ===== AUTH UI UPDATE (FIXED) =====
 async function updateAuthUI(session){
