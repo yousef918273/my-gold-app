@@ -1130,8 +1130,8 @@ async function loadSilver(){
   try{
     const response=await fetch(`${SCRAPER_BASE}/api/silver`);
     const d=await response.json();
-    silverPrices={999:0,925:0,800:0};
-    const rows=[{k:'عيار ٩٩٩',v:'999'},{k:'عيار ٩٢٥',v:'925'},{k:'عيار ٨٠٠',v:'800'}];
+    silverPrices={999:0,925:0,880:0,800:0};
+    const rows=[{k:'عيار ٩٩٩',v:'999'},{k:'عيار ٩٢٥',v:'925'},{k:'عيار ٨٨٠',v:'880'},{k:'عيار ٨٠٠',v:'800'}];
     const html=rows.map(row=>{
       const val1=parseFloat(d[row.v]);
       const val2=parseFloat(d[row.v+'_sell']||d['sell_'+row.v]);
