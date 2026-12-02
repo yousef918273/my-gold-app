@@ -545,16 +545,16 @@ if (window.Capacitor) {
     <div></div><div>🛒 شراء</div><div>💰 بيع</div>
   </div>
   <div class="price-list" id="gold-list">
-    <div class="price-row white"><div class="karat">عيار ٢٤</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
-    <div class="price-row gold"><div class="karat">عيار ٢١</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
-    <div class="price-row gray"><div class="karat">عيار ١٨</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
-    <div class="price-row white"><div class="karat">عيار ١٤</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row white"><div class="karat">عيار 24</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row gold"><div class="karat">عيار 21</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row gray"><div class="karat">عيار 18</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row white"><div class="karat">عيار 14</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
   </div>
 
   <div class="info-grid">
     <div class="info-card"><div class="lbl">جنيه الذهب</div><div class="val" id="g-pound">—</div></div>
     <div class="info-card"><div class="lbl">الأونصة</div><div class="val" id="g-oz">—</div></div>
-    <div class="info-card"><div class="lbl">كيلو ٢٤</div><div class="val" id="g-kg">—</div></div>
+    <div class="info-card"><div class="lbl">كيلو 24</div><div class="val" id="g-kg">—</div></div>
     <div class="info-card"><div class="lbl">الشاشة</div><div class="val" id="g-screen">—</div></div>
   </div>
 
@@ -609,15 +609,15 @@ if (window.Capacitor) {
     <div></div><div>🛒 شراء</div><div>💰 بيع</div>
   </div>
   <div class="price-list" id="silver-list">
-    <div class="price-row white"><div class="karat">عيار ٩٩٩</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
-    <div class="price-row gray"><div class="karat">عيار ٩٢٥</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
-    <div class="price-row white"><div class="karat">عيار ٨٠٠</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row white"><div class="karat">عيار 999</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row gray"><div class="karat">عيار 925</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
+    <div class="price-row white"><div class="karat">عيار 800</div><div class="price"><div class="skeleton" style="height:24px"></div></div><div class="price"><div class="skeleton" style="height:24px"></div></div></div>
   </div>
 
   <div class="info-grid">
     <div class="info-card"><div class="lbl">جنيه الفضة</div><div class="val" id="s-pound">—</div></div>
     <div class="info-card"><div class="lbl">الأونصة</div><div class="val" id="s-oz">—</div></div>
-    <div class="info-card"><div class="lbl">كيلو ٩٩٩</div><div class="val" id="s-kg">—</div></div>
+    <div class="info-card"><div class="lbl">كيلو 999</div><div class="val" id="s-kg">—</div></div>
     <div class="info-card"><div class="lbl">الشاشة</div><div class="val" id="s-screen">—</div></div>
   </div>
 
@@ -801,7 +801,7 @@ const INV_PRODUCTS={
   '100g':{label:'سبيكة 100 جم',grams:100,karat:24,mfg_pct:0.025,cashback_pct:0.015}
 };
 const SCRAPER_BASE='https://gold-scraper-server.onrender.com';
-const fmt=(n,d=2)=>Number(n).toLocaleString('ar-EG',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const $=id=>document.getElementById(id);
 
 // ===== STATE =====
@@ -1017,7 +1017,7 @@ function calcDailyChange(current,previous){
   const pct=((diff/previous)*100).toFixed(2);
   const cls=diff>0?'up':diff<0?'down':'flat';
   const arrow=diff>0?'▲':diff<0?'▼':'━';
-  return{val:`${arrow} ${Math.abs(diff).toLocaleString('ar-EG',{maximumFractionDigits:0})} (${Math.abs(pct)}%)`,cls,pct};
+  return{val:`${arrow} ${Math.abs(diff).toLocaleString('en-US',{maximumFractionDigits:0})} (${Math.abs(pct)}%)`,cls,pct};
 }
 function updateDailyChanges(){
   const prev=loadDailyPrices();
@@ -1077,7 +1077,7 @@ async function loadGold(){
     if(!g24)throw new Error('لا توجد بيانات');
     // الأقل = سعر الشراء (العميل يشتري بسعر أقل)، الأعلى = سعر البيع (العميل يبيع بسعر أعلى)
     const rawSell={24:d['24_sell'],21:d['21_sell'],18:d['18_sell'],14:d['14_sell']};
-    const rows=[{k:'عيار ٢٤',v:24,cls:'white'},{k:'عيار ٢١',v:21,cls:'gold'},{k:'عيار ١٨',v:18,cls:'gray'},{k:'عيار ١٤',v:14,cls:'white'}];
+    const rows=[{k:'عيار 24',v:24,cls:'white'},{k:'عيار 21',v:21,cls:'gold'},{k:'عيار 18',v:18,cls:'gray'},{k:'عيار 14',v:14,cls:'white'}];
     const html=rows.map(row=>{
       const p1=goldPrices[row.v];
       const p2=parseFloat(rawSell[row.v])||(p1?p1*1.012:null);
@@ -1108,7 +1108,7 @@ async function loadGold(){
       goldPrices={24:d[24]||0,21:d[21]||0,18:d[18]||0,14:d[14]||0};
       // نفس منطق العرض بدون إخفاء الـ error
       const rawSell={24:d['24_sell'],21:d['21_sell'],18:d['18_sell'],14:d['14_sell']};
-      const rows=[{k:'عيار ٢٤',v:24,cls:'white'},{k:'عيار ٢١',v:21,cls:'gold'},{k:'عيار ١٨',v:18,cls:'gray'},{k:'عيار ١٤',v:14,cls:'white'}];
+      const rows=[{k:'عيار 24',v:24,cls:'white'},{k:'عيار 21',v:21,cls:'gold'},{k:'عيار 18',v:18,cls:'gray'},{k:'عيار 14',v:14,cls:'white'}];
       const html=rows.map(row=>{
         const p1=goldPrices[row.v];const p2=parseFloat(rawSell[row.v])||(p1?p1*1.012:null);
         if(!p1)return`<div class="price-row ${row.cls}"><div class="karat">${row.k}</div><div class="price" style="grid-column:2/4;color:var(--text-muted)">لا يوجد سعر</div></div>`;
@@ -1131,7 +1131,7 @@ async function loadSilver(){
     const response=await fetch(`${SCRAPER_BASE}/api/silver`);
     const d=await response.json();
     silverPrices={999:0,925:0,880:0,800:0};
-    const rows=[{k:'عيار ٩٩٩',v:'999'},{k:'عيار ٩٢٥',v:'925'},{k:'عيار ٨٨٠',v:'880'},{k:'عيار ٨٠٠',v:'800'}];
+    const rows=[{k:'عيار 999',v:'999'},{k:'عيار 925',v:'925'},{k:'عيار 880',v:'880'},{k:'عيار 800',v:'800'}];
     const html=rows.map(row=>{
       const val1=parseFloat(d[row.v]);
       const val2=parseFloat(d[row.v+'_sell']||d['sell_'+row.v]);
@@ -1476,7 +1476,7 @@ window.addEventListener('offline',()=>{updateOfflineBanner();showToast('📵 ا�
 // ===== SHARE PRICE =====
 function sharePrice(type){
   let text='';
-  const now=new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
+  const now=new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
   if(type==='gold'){
     text=`🥇 أسعار الذهب في مصر - ${now}\n`;
     text+=`عيار 24: ${goldPrices[24]?fmt(goldPrices[24],0)+' ج':'—'}\n`;
@@ -1665,19 +1665,6 @@ async function updateAuthUI(session){
     if(window.clearPortfolio)window.clearPortfolio();
   }
 }
-    setTimeout(()=>{if(window.loadPortfolioForUser)window.loadPortfolioForUser(session.user.id);},100);
-    if(loginBtn)loginBtn.style.display='none';
-    if(logoutBtn)logoutBtn.style.display='flex';
-  }else{
-    if(loginBtn)loginBtn.style.display='flex';
-    if(logoutBtn)logoutBtn.style.display='none';
-    if(sidebarName)sidebarName.textContent='زائر';
-    if(sidebarEmail)sidebarEmail.textContent='سجّل دخولك';
-    if(sidebarAvatar)sidebarAvatar.innerHTML='<span class="avatar-icon">👤</span>';
-    if(window.clearPortfolio)window.clearPortfolio();
-  }
-}
-
 window.logout=async function(){
   await supabase.auth.signOut();
   updateAuthUI(null);
