@@ -362,6 +362,60 @@ header .menu-btn:hover{background:var(--surface-light)}
   .price-row .price{font-size:0.95rem}
   .price-row.gold .price{font-size:1.05rem}
 }
+
+/* ===== v11 redesign ===== */
+:root{--bg:#0b0d12;--surface:#141821;--surface-light:#1f2430;--gold:#f5b942;--gold-dark:#d99a1f;--card:#171b25;--card-alt:#171b25;--text-dark:#f3f4f7;--text-muted:#8b93a7;--green:#2ecc8f;--red:#ff5d6c;--radius:20px;--radius-sm:16px}
+body{background:radial-gradient(1200px 500px at 80% -10%,rgba(245,185,66,.10),transparent 60%),var(--bg);padding-bottom:92px}
+body.light{--bg:#f4f1ea;--surface:#ffffff;--surface-light:#ebe6da;--card:#ffffff;--card-alt:#ffffff;--text:#1b1d24;--text-dark:#1b1d24;--text-muted:#6d7280}
+body.light{background:radial-gradient(1200px 500px at 80% -10%,rgba(245,185,66,.25),transparent 60%),var(--bg)}
+header{background:transparent;backdrop-filter:blur(12px);padding:14px 16px}
+header .menu-btn,.notif-bell{background:var(--surface);border:1px solid var(--surface-light);border-radius:14px}
+.logo{font-size:1.5rem;background:linear-gradient(135deg,#ffe29a,#f5b942 60%,#d99a1f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0}
+.logo span{-webkit-text-fill-color:var(--text);color:var(--text)}
+.main-tabs{position:fixed;bottom:12px;left:12px;right:12px;z-index:120;padding:6px;gap:4px;background:rgba(20,24,33,.88);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08);border-radius:26px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+body.light .main-tabs{background:rgba(255,255,255,.92);border-color:rgba(0,0,0,.08)}
+.main-tabs .tab,.main-tabs .tab:first-child,.main-tabs .tab:last-child{max-width:none;border-radius:20px;background:transparent;color:var(--text-muted);padding:12px 6px;font-size:.85rem}
+.main-tabs .tab.active{background:linear-gradient(135deg,#ffd77a,#f5b942);color:#1b1d24;box-shadow:0 6px 18px rgba(245,185,66,.35)}
+.fab-container{bottom:96px}
+.price-row{border:1px solid var(--surface-light);background:var(--card)!important;color:var(--text)!important;border-radius:18px;grid-template-columns:78px 1fr 1fr}
+.price-row .karat{font-weight:800;opacity:1;color:var(--gold)}
+.price-row .price{font-size:1.1rem;font-weight:600}
+.price-row.gold{background:linear-gradient(135deg,rgba(245,185,66,.22),rgba(245,185,66,.06))!important;border-color:rgba(245,185,66,.45);box-shadow:0 8px 24px rgba(245,185,66,.12)}
+.price-row.gold .price{font-weight:800}
+.info-card{background:var(--card);border:1px solid var(--surface-light);color:var(--text);border-radius:18px}
+.calc-card{background:var(--card);border:1px solid var(--surface-light);color:var(--text)}
+.calc-card h3{color:var(--text)}
+.calc-card input,.calc-card select{background:var(--surface-light);border-color:transparent;color:var(--text)}
+.calc-card .btn{background:linear-gradient(135deg,#ffd77a,#f5b942)}
+.chart-card,.sentiment-card{border-radius:20px}
+.sec-title{padding:10px 16px}
+.hero{margin:6px 16px 14px;padding:20px;border-radius:26px;position:relative;overflow:hidden;color:#1b1d24;background:linear-gradient(135deg,#ffe29a 0%,#f5b942 55%,#d99a1f 100%);box-shadow:0 14px 40px rgba(245,185,66,.28)}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;left:-70px;top:-90px;background:rgba(255,255,255,.22)}
+.hero .h-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.85rem;position:relative}
+.hero .h-live{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;background:rgba(0,0,0,.12);padding:4px 10px;border-radius:50px}
+.hero .h-live i{width:8px;height:8px;border-radius:50%;background:#1b8f5a;display:inline-block;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero .h-price{font-family:'IBM Plex Mono',monospace;font-size:2.4rem;font-weight:700;margin:10px 0 2px;position:relative;line-height:1.1}
+.hero .h-price small{font-size:.9rem;font-weight:700;margin-right:6px}
+.hero .h-row{display:flex;gap:10px;margin-top:12px;position:relative}
+.hero .h-chip{flex:1;background:rgba(255,255,255,.35);border-radius:14px;padding:8px 10px;text-align:center}
+.hero .h-chip b{display:block;font-family:'IBM Plex Mono',monospace;font-size:1rem}
+.hero .h-chip span{font-size:.68rem;font-weight:700;opacity:.8}
+.wt-card{margin:0 16px 14px;background:var(--card);border:1px solid var(--surface-light);border-radius:20px;padding:16px}
+.wt-card h3{font-size:.9rem;margin-bottom:10px;color:var(--text)}
+.wt-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--surface-light);font-size:.85rem;align-items:center}
+.wt-row:first-of-type{border-top:none}
+.wt-row .n{font-weight:700}.wt-row .v{font-family:'IBM Plex Mono',monospace;text-align:center}
+.wt-head{font-size:.7rem;color:var(--text-muted);font-weight:700}
+.adj-card{margin:0 16px 14px;background:var(--card);border:1px dashed var(--surface-light);border-radius:20px;padding:16px;color:var(--text)}
+.adj-card h3{font-size:.9rem;margin-bottom:4px}.adj-card p{font-size:.72rem;color:var(--text-muted);margin-bottom:10px;line-height:1.7}
+.adj-card .r{display:flex;gap:8px}
+.adj-card input{flex:1;min-width:0;background:var(--surface-light);border:none;color:var(--text);padding:10px;border-radius:12px;font-family:inherit;text-align:center}
+.adj-card button{background:var(--surface-light);color:var(--text);border:none;border-radius:12px;padding:10px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+.calc-card select,.calc-card input{min-width:0;max-width:100%}
+.calc-card .row{flex-wrap:nowrap}
+#cv-result{direction:ltr;unicode-bidi:isolate;background:var(--surface-light)!important;color:var(--gold)!important}
+.currency-card{background:var(--card);border:1px solid var(--surface-light);color:var(--text);border-radius:18px}
 </style>
 <base target="_blank">
 <base target="_blank">
@@ -531,6 +585,15 @@ if (window.Capacitor) {
 <div class="panel active" id="m0">
   <div class="error-box" id="err-gold">⚠️ تعذّر تحميل الأسعار</div>
 
+  <div class="hero" id="hero">
+    <div class="h-top"><span>عيار 21 · سعر البيع</span><span class="h-live"><i></i><span id="hero-time">جار التحديث</span></span></div>
+    <div class="h-price"><span id="hero-sell">—</span><small>جنيه / جرام</small></div>
+    <div class="h-row">
+      <div class="h-chip"><span>شراء</span><b id="hero-buy">—</b></div>
+      <div class="h-chip"><span>الفرق</span><b id="hero-spread">—</b></div>
+      <div class="h-chip"><span>جنيه الذهب</span><b id="hero-pound">—</b></div>
+    </div>
+  </div>
   <div class="sec-title">متوسط أسعار <span class="highlight">الذهب</span> الاسترشادي المصري</div>
 
   <div style="display:grid;grid-template-columns:70px 1fr 1fr;gap:12px;padding:0 16px 6px;font-size:0.7rem;font-weight:700;color:var(--text-muted);text-align:center">
@@ -549,6 +612,13 @@ if (window.Capacitor) {
     <div class="info-card"><div class="lbl">كيلو 24</div><div class="val" id="g-kg">—</div></div>
     <div class="info-card"><div class="lbl">الشاشة</div><div class="val" id="g-screen">—</div></div>
   </div>
+
+  <div class="wt-card"><h3>⚖️ الأوزان الشائعة (عيار 21)</h3>
+    <div class="wt-row wt-head"><div>الوزن</div><div class="v">شراء</div><div class="v">بيع</div></div>
+    <div id="wt-list"></div></div>
+  <div class="adj-card"><h3>🎯 ضبط الفرق مع تاجرك</h3>
+    <p>لو سعر تاجرك مختلف عن المتوسط، اكتب الفرق بالجنيه لجرام عيار 21 (مثال: -10 أو 20). كل الأعيار والجنيه والأونصة بتتظبط تلقائي.</p>
+    <div class="r"><input id="adj-buy" type="number" inputmode="decimal" placeholder="فرق الشراء"><input id="adj-sell" type="number" inputmode="decimal" placeholder="فرق البيع"><button onclick="saveAdj()">حفظ</button></div></div>
 
   <div class="chart-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -1075,11 +1145,23 @@ function showSidebarTab(i){
 function toggleFabMenu(){$('fabMain').classList.toggle('active');$('fabMenu').classList.toggle('open');}
 
 // ===== LOAD DATA =====
+function getAdj(){try{const a=JSON.parse(localStorage.getItem('priceAdj')||'{}');return{buy:+a.buy||0,sell:+a.sell||0};}catch(e){return{buy:0,sell:0};}}
+function saveAdj(){const b=parseFloat($('adj-buy').value)||0,s=parseFloat($('adj-sell').value)||0;localStorage.setItem('priceAdj',JSON.stringify({buy:b,sell:s}));loadGold();}
+function renderHero(d){
+  const b=d[21],s=d['21_sell'];if(!b||!s)return;
+  const set=(i,v)=>{if($(i))$(i).textContent=v;};
+  set('hero-sell',fmt(s,0));set('hero-buy',fmt(b,0));set('hero-spread',fmt(s-b,0));set('hero-pound',fmt(d.poundSell||s*8,0));
+  const t=new Date();set('hero-time','آخر تحديث '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'));
+  const rows=[['ربع جنيه (2 جم)',2],['نصف جنيه (4 جم)',4],['جنيه ذهب (8 جم)',8],['5 جرام',5],['10 جرام',10],['50 جرام',50]];
+  if($('wt-list'))$('wt-list').innerHTML=rows.map(r=>`<div class="wt-row"><div class="n">${r[0]}</div><div class="v">${fmt(b*r[1],0)}</div><div class="v">${fmt(s*r[1],0)}</div></div>`).join('');
+  const a=getAdj();if($('adj-buy')&&document.activeElement!==$('adj-buy'))$('adj-buy').value=a.buy||'';if($('adj-sell')&&document.activeElement!==$('adj-sell'))$('adj-sell').value=a.sell||'';
+}
 // ===== اشتقاق الأعيار من عيار 21 (نفس طريقة السوق) =====
 function normGold(d){
-  const b=parseFloat(d[21]),s=parseFloat(d['21_sell']);
+  let b=parseFloat(d[21]),s=parseFloat(d['21_sell']);
   if(!b||!s)return d;
-  const o=Object.assign({},d);
+  const a=getAdj();b+=a.buy;s+=a.sell;
+  const o=Object.assign({},d);o[21]=b;o['21_sell']=s;
   [[24,8/7],[18,6/7],[14,14/21]].forEach(([k,f])=>{o[k]=b*f;o[k+'_sell']=s*f;});
   o.poundSell=s*8;o.ozSell=s*(8/7)*31.1;o.kgSell=s*(8/7)*1000;
   return o;
@@ -1113,6 +1195,7 @@ async function loadGold(){
     if($('g-kg'))$('g-kg').textContent=fmt(d.kgSell||g24*1000,0)+' ج';
     if($('g-screen'))$('g-screen').textContent=d.ounceUsd?('$'+fmt(d.ounceUsd,0)):'—';
     if($('err-gold'))$('err-gold').style.display='none';
+    renderHero(d);
     saveOfflineData('gold',d); // حفظ للـ offline
     addPriceToHistory(g24);
     calcSentiment();calcGold();calcInvestment();calcManualMfg();updatePortfolio();calcZakat();checkAlerts('gold');
@@ -1139,7 +1222,7 @@ async function loadGold(){
       if($('g-oz'))$('g-oz').textContent=fmt(d.ozSell||goldPrices[24]*31.1,0)+' ج';
       if($('g-kg'))$('g-kg').textContent=fmt(d.kgSell||goldPrices[24]*1000,0)+' ج';
       if($('err-gold'))$('err-gold').style.display='none';
-      updatePortfolio();calcGold();calcZakat();drawMiniChart();
+      renderHero(d);updatePortfolio();calcGold();calcZakat();drawMiniChart();
     }else{
       if($('err-gold'))$('err-gold').style.display='block';
     }
