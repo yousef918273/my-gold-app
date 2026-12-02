@@ -352,6 +352,7 @@ window.handleAction = async function() {
   const name = $('name').value.trim();
 
   if (!email || !password) { showErr('اكتب البريد وكلمة المرور'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showErr('البريد الإلكتروني غير صحيح. اتأكد من كتابته.'); return; }
   if (password.length < 6) { showErr('كلمة المرور لازم 6 أحرف على الأقل'); return; }
   if (!isLogin && !name) { showErr('اكتب اسمك'); return; }
 
@@ -373,6 +374,14 @@ window.handleAction = async function() {
         return;
       }
       if (!data.session) {
+        // لو الحساب اتعمل بدون جلسة، نحاول ندخل مباشرة
+        const si = await supabase.auth.signInWithPassword({ email, password });
+        if (!si.error && si.data && si.data.session) {
+          await saveProfile(si.data.user.id, name || email.split('@')[0], si.data.user.email);
+          showSucc('تم إنشاء الحساب! جاري التحويل...');
+          setTimeout(() => { window.location.href = 'index.html'; }, 800);
+          return;
+        }
         // تأكيد الإيميل مفعّل في Supabase: لازم يفتح الرابط الأول
         showSucc('تم إنشاء الحساب! فعّل بريدك من الرابط اللي وصلك، وبعدين سجّل دخول.');
         setLoad($('actionBtn'), false, 'إنشاء حساب');
@@ -383,9 +392,18 @@ window.handleAction = async function() {
       setTimeout(() => { window.location.href = 'index.html'; }, 800);
     }
   } catch (err) {
-    let msg = err.message || 'حدث خطأ غير متوقع';
-    if (msg.includes('Invalid login')) msg = 'البريد أو كلمة المرور غلط.';
-    if (msg.includes('Email not confirmed')) msg = 'لازم تفعل بريدك الإلكتروني من الرابط اللي وصلك.';
+    const raw = (err && err.message) ? String(err.message) : '';
+    const low = raw.toLowerCase();
+    let msg;
+    if (low.includes('invalid login')) msg = 'البريد أو كلمة المرور غلط.';
+    else if (low.includes('not confirmed')) msg = 'لازم تفعل بريدك الإلكتروني من الرابط اللي وصلك.';
+    else if (low.includes('already registered') || low.includes('already been registered')) msg = 'البريد ده مسجل قبل كده. جرب تسجيل الدخول.';
+    else if (low.includes('rate limit') || low.includes('too many') || err.status === 429) msg = 'محاولات كتير. استنى دقيقة وجرب تاني.';
+    else if (low.includes('fetch') || low.includes('network') || low.includes('failed to')) msg = 'مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني.';
+    else if (low.includes('valid email') || low.includes('invalid email') || (low.includes('email') && low.includes('invalid'))) msg = 'البريد الإلكتروني غير صحيح. اتأكد من كتابته.';
+    else if (low.includes('password') && (low.includes('weak') || low.includes('least'))) msg = 'كلمة المرور ضعيفة. استخدم 6 أحرف أو أكتر (حروف وأرقام).';
+    else if (low.includes('signups not allowed') || low.includes('signup is disabled')) msg = 'إنشاء الحسابات متوقف مؤقتًا. جرب بعدين.';
+    else msg = 'تعذّر ' + (isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب') + (raw ? ' (' + raw + ')' : '') + '. جرب تاني.';
     showErr(msg);
     setLoad($('actionBtn'), false, isLogin ? 'دخول' : 'إنشاء حساب');
   }
