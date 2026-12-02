@@ -1075,10 +1075,20 @@ function showSidebarTab(i){
 function toggleFabMenu(){$('fabMain').classList.toggle('active');$('fabMenu').classList.toggle('open');}
 
 // ===== LOAD DATA =====
+// ===== اشتقاق الأعيار من عيار 21 (نفس طريقة السوق) =====
+function normGold(d){
+  const b=parseFloat(d[21]),s=parseFloat(d['21_sell']);
+  if(!b||!s)return d;
+  const o=Object.assign({},d);
+  [[24,8/7],[18,6/7],[14,14/21]].forEach(([k,f])=>{o[k]=b*f;o[k+'_sell']=s*f;});
+  o.poundSell=s*8;o.ozSell=s*(8/7)*31.1;o.kgSell=s*(8/7)*1000;
+  return o;
+}
 async function loadGold(){
   try{
     const r=await fetch(`${SCRAPER_BASE}/api/gold`);
-    const d=await r.json();
+    let d=await r.json();
+    d=normGold(d);
     if(d.error&&!d[24])throw new Error(d.error);
     goldPrices={24:d[24],21:d[21],18:d[18],14:d[14]};
     if(!goldPrices[14]&&goldPrices[24])goldPrices[14]=goldPrices[24]*(14/24);
@@ -1098,9 +1108,9 @@ async function loadGold(){
     }).join('');
     const list=$('gold-list');
     if(list)list.innerHTML=html;
-    if($('g-pound'))$('g-pound').textContent=fmt(goldPrices[21]*8,0)+' ج';
-    if($('g-oz'))$('g-oz').textContent=fmt(g24*31.1035,0)+' ج';
-    if($('g-kg'))$('g-kg').textContent=fmt(g24*1000,0)+' ج';
+    if($('g-pound'))$('g-pound').textContent=fmt(d.poundSell||goldPrices[21]*8,0)+' ج';
+    if($('g-oz'))$('g-oz').textContent=fmt(d.ozSell||g24*31.1,0)+' ج';
+    if($('g-kg'))$('g-kg').textContent=fmt(d.kgSell||g24*1000,0)+' ج';
     if($('g-screen'))$('g-screen').textContent=d.ounceUsd?('$'+fmt(d.ounceUsd,0)):'—';
     if($('err-gold'))$('err-gold').style.display='none';
     saveOfflineData('gold',d); // حفظ للـ offline
@@ -1113,7 +1123,7 @@ async function loadGold(){
     const cached=loadOfflineData('gold');
     if(cached&&cached.data){
       console.log('[Offline] Using cached gold data');
-      const d=cached.data;
+      const d=normGold(cached.data);
       goldPrices={24:d[24]||0,21:d[21]||0,18:d[18]||0,14:d[14]||0};
       // نفس منطق العرض بدون إخفاء الـ error
       const rawSell={24:d['24_sell'],21:d['21_sell'],18:d['18_sell'],14:d['14_sell']};
@@ -1125,8 +1135,9 @@ async function loadGold(){
         return`<div class="price-row ${row.cls}"><div class="karat">${row.k}</div><div class="price">${fmt(buyP,0)}</div><div class="price">${fmt(sellP,0)}</div></div>`;
       }).join('');
       const list=$('gold-list');if(list)list.innerHTML=html;
-      if($('g-pound'))$('g-pound').textContent=fmt(goldPrices[21]*8,0)+' ج';
-      if($('g-oz'))$('g-oz').textContent=fmt(goldPrices[24]*31.1035,0)+' ج';
+      if($('g-pound'))$('g-pound').textContent=fmt(d.poundSell||goldPrices[21]*8,0)+' ج';
+      if($('g-oz'))$('g-oz').textContent=fmt(d.ozSell||goldPrices[24]*31.1,0)+' ج';
+      if($('g-kg'))$('g-kg').textContent=fmt(d.kgSell||goldPrices[24]*1000,0)+' ج';
       if($('err-gold'))$('err-gold').style.display='none';
       updatePortfolio();calcGold();calcZakat();drawMiniChart();
     }else{
@@ -1168,9 +1179,13 @@ async function loadCurrencies(){
   try{
     const d=await cachedJson('https://open.er-api.com/v6/latest/EGP','currencies');
     const rates=d.rates;
+    try{
+      const fx=await cachedJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json','usdfx');
+      if(fx&&fx.usd&&fx.usd.egp>20)rates['USD']=1/fx.usd.egp;
+    }catch(e){}
     const usdOff=1/rates['USD'];
     if($('usd-official'))$('usd-official').textContent=fmt(usdOff,2);
-    if($('usd-market'))$('usd-market').textContent=fmt(usdOff*1.005,2);
+    if($('usd-market'))$('usd-market').textContent=fmt(usdOff,2);
     const container=$('currency-list');
     if(container){
       container.innerHTML='';
