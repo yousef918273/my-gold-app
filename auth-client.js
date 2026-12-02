@@ -1,7 +1,7 @@
 // ===== إعدادات Supabase في مكان واحد =====
 // لو عملت مشروع Supabase جديد: غيّر الرابطين دول بس (Project URL و anon/publishable key).
-export const SUPABASE_URL = 'https://qgilfubcnavitfhqmidj.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_XYhvHo3cpN8IVII8PZ0GiQ_yzvHvUgl';
+export const SUPABASE_URL = 'https://dmrwvltgooytbhlczqua.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_dt9Cpuic7S4pRkzobXfQlQ_WV-MBzqq';
 // رابط الموقع على الويب (لروابط الإيميل: تأكيد الحساب وإعادة تعيين كلمة المرور)
 export const WEB_URL = 'https://seary-elnaharda.vercel.app';
 // رابط العودة للتطبيق بعد الدخول بجوجل
