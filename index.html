@@ -1137,8 +1137,7 @@ async function loadGold(){
 
 async function loadSilver(){
   try{
-    const response=await fetch(`${SCRAPER_BASE}/api/silver`);
-    const d=await response.json();
+    const d=await cachedJson(`${SCRAPER_BASE}/api/silver`,'silver');
     silverPrices={999:0,925:0,880:0,800:0};
     const rows=[{k:'عيار 999',v:'999'},{k:'عيار 925',v:'925'},{k:'عيار 880',v:'880'},{k:'عيار 800',v:'800'}];
     const html=rows.map(row=>{
@@ -1167,8 +1166,7 @@ async function loadSilver(){
 
 async function loadCurrencies(){
   try{
-    const r=await fetch('https://open.er-api.com/v6/latest/EGP');
-    const d=await r.json();
+    const d=await cachedJson('https://open.er-api.com/v6/latest/EGP','currencies');
     const rates=d.rates;
     const usdOff=1/rates['USD'];
     if($('usd-official'))$('usd-official').textContent=fmt(usdOff,2);
@@ -1176,7 +1174,8 @@ async function loadCurrencies(){
     const container=$('currency-list');
     if(container){
       container.innerHTML='';
-      CURRENCIES.forEach(cur=>{
+      const favs=getFavs();
+      CURRENCIES.slice().sort((x,y)=>(favs.includes(y.code)?1:0)-(favs.includes(x.code)?1:0)).forEach(cur=>{
         const rpe=rates[cur.code];if(!rpe)return;
         const egp=1/rpe;
         const prev=prevRates[cur.code]||egp;
@@ -1186,7 +1185,7 @@ async function loadCurrencies(){
         prevRates[cur.code]=egp;
         const card=document.createElement('div');
         card.className='currency-card';
-        card.innerHTML=`<div class="cur-left"><div class="cur-flag">${cur.flag}</div><div><div class="cur-name">${cur.name}</div><div class="cur-code">${cur.code}</div></div></div><div class="cur-right"><div class="cur-price">${fmt(egp,2)}</div><div class="cur-change ${cc}">${cs} ${Math.abs(pct)}%</div></div>`;
+        card.innerHTML=`<div class="cur-left"><button onclick="toggleFav('${cur.code}')" title="المفضلة" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:${favs.includes(cur.code)?'#ffc107':'#666'}">${favs.includes(cur.code)?'★':'☆'}</button><div class="cur-flag">${cur.flag}</div><div><div class="cur-name">${cur.name}</div><div class="cur-code">${cur.code}</div></div></div><div class="cur-right"><div class="cur-price">${fmt(egp,2)}</div><div class="cur-change ${cc}">${cs} ${Math.abs(pct)}%</div></div>`;
         container.appendChild(card);
       });
     }
@@ -1715,6 +1714,28 @@ async function shareImage(){
   }catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sor-alnaharda.png';document.body.appendChild(a);a.click();a.remove();
   showToast('تم حفظ الصورة','success');
+}
+
+// ===== كاش الأسعار (يشتغل بدون نت) =====
+async function cachedJson(url,key){
+  const k='sor_cache_'+key;
+  try{
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d:d}));}catch(e){}
+    return d;
+  }catch(e){
+    const s=localStorage.getItem(k);
+    if(s){try{const o=JSON.parse(s);showToast('📵 بنعرض آخر أسعار محفوظة','info',3000);return o.d;}catch(x){}}
+    throw e;
+  }
+}
+// ===== المفضلة (العملات) =====
+function getFavs(){try{return JSON.parse(localStorage.getItem('sor_fav_cur'))||[];}catch(e){return [];}}
+function toggleFav(code){
+  let f=getFavs();f=f.includes(code)?f.filter(x=>x!==code):f.concat(code);
+  localStorage.setItem('sor_fav_cur',JSON.stringify(f));loadCurrencies();
 }
 </script>
 
