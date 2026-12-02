@@ -29,6 +29,9 @@
   --radius-sm:12px;
 }
 
+
+body.light{--bg:#f2f2f2;--surface:#ffffff;--surface-light:#ececec;--text:#1a1a1a;--text-muted:#666666;--shadow:0 4px 20px rgba(0,0,0,0.1)}
+body.light .sidebar{box-shadow:0 0 20px rgba(0,0,0,0.15)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;min-height:100vh;overflow-x:hidden}
 
@@ -494,6 +497,8 @@ if (window.Capacitor) {
   </div>
 
   <div class="sidebar-footer">
+    <button class="sidebar-tab" onclick="shareImage()" style="width:100%">🖼️ شارك الأسعار كصورة</button>
+    <button class="sidebar-tab" id="themeBtn" onclick="toggleTheme()" style="width:100%">☀️ الوضع الفاتح</button>
     <button class="sidebar-tab" onclick="shareApp()" style="width:100%">📤 شارك التطبيق مع أصحابك</button>
     <div style="text-align:center;font-size:0.78rem;color:var(--gold);margin-top:10px">من تطوير Yousef Mosaad</div>
   </div>
@@ -624,6 +629,18 @@ if (window.Capacitor) {
   <div class="info-grid" style="padding:16px">
     <div class="info-card"><div class="lbl">دولار البنوك</div><div class="val" id="usd-official">—</div></div>
     <div class="info-card"><div class="lbl">دولار السوق</div><div class="val" id="usd-market">—</div></div>
+  </div>
+  <div class="calc-card" style="margin:0 16px 12px">
+    <h3>🔄 محوّل العملات</h3>
+    <div class="row">
+      <input type="number" id="cv-amount" placeholder="المبلغ" min="0" step="any" value="100" oninput="calcConvert()"/>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="cv-from" onchange="calcConvert()"></select>
+      <button class="btn" onclick="swapConvert()" style="flex:0 0 auto">⇄</button>
+      <select id="cv-to" onchange="calcConvert()"></select>
+    </div>
+    <div class="calc-result" id="cv-result" style="background:var(--gold-pale);padding:12px;border-radius:10px;text-align:center;font-weight:700;color:var(--text-dark);margin-top:10px">—</div>
   </div>
   <div class="currency-list" id="currency-list"></div>
 </div>
@@ -1629,6 +1646,76 @@ window.addEventListener('beforeinstallprompt',e=>{
 document.addEventListener('click',e=>{
   if(e.target&&e.target.id==='installBtn'&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;document.getElementById('installBanner').style.display='none';});}
 });
+
+// ===== الوضع الفاتح/الداكن =====
+function applyTheme(){
+  const light=localStorage.getItem('sor_theme')==='light';
+  document.body.classList.toggle('light',light);
+  const b=document.getElementById('themeBtn');if(b)b.textContent=light?'🌙 الوضع الداكن':'☀️ الوضع الفاتح';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=light?'#f2f2f2':'#0a0a0a';
+}
+function toggleTheme(){localStorage.setItem('sor_theme',localStorage.getItem('sor_theme')==='light'?'dark':'light');applyTheme();}
+applyTheme();
+
+// ===== محوّل العملات =====
+function convRate(code){ // قيمة 1 وحدة من العملة بالجنيه
+  if(code==='EGP')return 1;
+  const r=lastRates[code];return r?1/r:0;
+}
+function fillConvertOptions(){
+  const f=document.getElementById('cv-from'),t=document.getElementById('cv-to');
+  if(!f||!t||f.options.length)return;
+  const opts=[{code:'EGP',name:'جنيه مصري'}].concat(CURRENCIES);
+  const h=opts.map(c=>`<option value="${c.code}">${c.name} (${c.code})</option>`).join('');
+  f.innerHTML=h;t.innerHTML=h;f.value='USD';t.value='EGP';
+}
+function calcConvert(){
+  fillConvertOptions();
+  const amt=parseFloat(document.getElementById('cv-amount').value);
+  const from=document.getElementById('cv-from').value,to=document.getElementById('cv-to').value;
+  const el=document.getElementById('cv-result');if(!el)return;
+  const rf=convRate(from),rt=convRate(to);
+  if(!amt||!rf||!rt){el.textContent='—';return;}
+  const v=amt*rf/rt;
+  el.textContent=amt.toLocaleString('en-US')+' '+from+' = '+v.toLocaleString('en-US',{maximumFractionDigits:v<1?4:2})+' '+to;
+}
+function swapConvert(){
+  const f=document.getElementById('cv-from'),t=document.getElementById('cv-to');const x=f.value;f.value=t.value;t.value=x;calcConvert();
+}
+document.addEventListener('DOMContentLoaded',()=>{fillConvertOptions();});
+setInterval(()=>{if(document.getElementById('cv-from')&&Object.keys(lastRates).length)calcConvert();},3000);
+
+// ===== مشاركة الأسعار كصورة =====
+async function shareImage(){
+  const W=900,H=720,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const light=document.body.classList.contains('light');
+  x.fillStyle='#0a0a0a';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#ffe07a');g.addColorStop(1,'#e6a800');
+  x.fillStyle=g;x.fillRect(0,0,W,12);
+  x.textAlign='center';x.fillStyle='#ffc107';x.font='bold 54px Cairo, sans-serif';x.fillText('سعر النهاردة',W/2,90);
+  const d=new Date().toLocaleDateString('en-GB',{timeZone:'Africa/Cairo'});
+  x.fillStyle='#888';x.font='28px Cairo, sans-serif';x.fillText('أسعار الذهب والفضة - '+d,W/2,140);
+  const f=(n,dd=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:dd});
+  const rows=[];
+  [24,21,18].forEach(k=>{if(goldPrices[k])rows.push(['🥇 عيار '+k,f(goldPrices[k])+' ج']);});
+  if(silverPrices[999])rows.push(['🪙 فضة 999',f(silverPrices[999],1)+' ج']);
+  if(silverPrices[925])rows.push(['🪙 فضة 925',f(silverPrices[925],1)+' ج']);
+  let y=210;
+  rows.forEach((r,i)=>{
+    x.fillStyle=i%2?'#1a1a1a':'#222';x.fillRect(60,y-50,W-120,82);
+    x.textAlign='right';x.fillStyle='#fff';x.font='bold 34px Cairo, sans-serif';x.fillText(r[0],W-90,y);
+    x.textAlign='left';x.fillStyle='#ffc107';x.fillText(r[1],90,y);
+    y+=95;
+  });
+  x.textAlign='center';x.fillStyle='#888';x.font='24px Cairo, sans-serif';x.fillText('seary-elnaharda.vercel.app',W/2,H-30);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const file=new File([blob],'sor-alnaharda.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'أسعار النهاردة 📲 '+APP_LINK});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sor-alnaharda.png';document.body.appendChild(a);a.click();a.remove();
+  showToast('تم حفظ الصورة','success');
+}
 </script>
 
 <!-- Supabase Auth -->
