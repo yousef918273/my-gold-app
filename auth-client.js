@@ -17,7 +17,7 @@ const storage = {
 
 // العميل الرئيسي: نفس الإعدادات في كل الصفحات (علشان الجلسة تفضل محفوظة بعد تسجيل الدخول)
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true,
+  auth: { flowType: 'implicit', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true,
           storageKey: 'soralnaharda-auth', storage },
 });
 window.supabase = supabase;
@@ -34,23 +34,35 @@ export function isNativeApp() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 }
 
-// رجوع جوجل للتطبيق عبر الرابط soralnaharda://auth-callback?code=...
+// رجوع جوجل للتطبيق عبر الرابط soralnaharda://auth-callback#access_token=...  (أو ?code=...)
+async function handleAuthUrl(rawUrl) {
+  try {
+    if (!rawUrl || rawUrl.indexOf('auth-callback') === -1) return;
+    const url = new URL(rawUrl);
+    const hp = new URLSearchParams((url.hash || '').replace(/^#/, ''));
+    let ok = false;
+    if (hp.get('access_token') && hp.get('refresh_token')) {
+      const { error } = await supabase.auth.setSession({ access_token: hp.get('access_token'), refresh_token: hp.get('refresh_token') });
+      ok = !error;
+    } else if (url.searchParams.get('code')) {
+      const { error } = await supabase.auth.exchangeCodeForSession(url.searchParams.get('code'));
+      ok = !error;
+    }
+    const B = window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+    if (B && B.close) { try { await B.close(); } catch (e) {} }
+    if (ok) {
+      const p = location.pathname;
+      if (p.endsWith('index.html') || p === '/' ) { location.reload(); } else { window.location.replace('index.html'); }
+    }
+  } catch (e) { console.error('auth callback', e); }
+}
 let listening = false;
 export function listenForAppAuthCallback() {
   if (listening || !isNativeApp()) return;
   const App = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (!App) return;
   listening = true;
-  App.addListener('appUrlOpen', async (event) => {
-    try {
-      const url = new URL(event.url);
-      const code = url.searchParams.get('code');
-      if (!code) return;
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
-      const B = window.Capacitor.Plugins.Browser;
-      if (B && B.close) { try { await B.close(); } catch (e) {} }
-      if (!error) window.location.href = 'index.html';
-    } catch (e) { console.error('auth callback', e); }
-  });
+  App.addListener('appUrlOpen', (event) => handleAuthUrl(event.url));
+  if (App.getLaunchUrl) { App.getLaunchUrl().then((r) => { if (r && r.url) handleAuthUrl(r.url); }).catch(() => {}); }
 }
 listenForAppAuthCallback();
