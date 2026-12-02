@@ -1628,7 +1628,13 @@ function buildDailyText(){
   if(silverPrices[925])s+='🪙 فضة 925: '+Number(silverPrices[925]).toLocaleString('en-US',{maximumFractionDigits:1})+' ج\n';
   return s+'\n📲 تطبيق سعر النهاردة:\n'+APP_LINK;
 }
+function nativePlugins(){
+  const C=window.Capacitor;
+  return (C&&C.isNativePlatform&&C.isNativePlatform())?C.Plugins:null;
+}
 async function shareText(text){
+  const NP=nativePlugins();
+  if(NP&&NP.Share){try{await NP.Share.share({text:text,dialogTitle:'مشاركة'});return;}catch(e){if(e&&/cancel/i.test(String(e.message||e)))return;}}
   if(navigator.share){try{await navigator.share({text:text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   showShareModal(text);
 }
@@ -1708,6 +1714,19 @@ async function shareImage(){
   });
   x.textAlign='center';x.fillStyle='#888';x.font='24px Cairo, sans-serif';x.fillText('seary-elnaharda.vercel.app',W/2,H-30);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const NP=nativePlugins();
+  if(NP&&NP.Filesystem&&NP.Share){
+    try{
+      const b64=c.toDataURL('image/png').split(',')[1];
+      const w=await NP.Filesystem.writeFile({path:'sor-alnaharda-'+Date.now()+'.png',data:b64,directory:'CACHE'});
+      await NP.Share.share({title:'أسعار النهاردة',text:'أسعار النهاردة 📲 '+APP_LINK,files:[w.uri],dialogTitle:'مشاركة الأسعار'});
+      return;
+    }catch(e){
+      if(e&&/cancel/i.test(String(e.message||e)))return;
+      showToast('تعذّر مشاركة الصورة، هنشاركها كنص','error',3000);
+      shareText(buildDailyText());return;
+    }
+  }
   const file=new File([blob],'sor-alnaharda.png',{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'أسعار النهاردة 📲 '+APP_LINK});return;}
