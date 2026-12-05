@@ -6,7 +6,7 @@
 <title>سعر النهارده | أسعار الذهب والفضة والعملات</title>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192x192.png">
+<link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
@@ -1702,7 +1702,7 @@ async function requestNotificationPermission(){
   updateNotifStatus();
   if(perm==='granted'){
     showToast('✅ تم تفعيل الإشعارات','success');
-    new Notification('سعر النهارده 🥇',{body:'هتوصلك إشعارات لما السعر يتغير!',icon:'/icons/icon-192x192.png'});
+    new Notification('سعر النهارده 🥇',{body:'هتوصلك إشعارات لما السعر يتغير!',icon:'/icon.png'});
   }else{
     showToast('لم يتم السماح بالإشعارات','error');
   }
